@@ -116,7 +116,7 @@ function buildProtocolSummary(rep: IpqaNormalizedReport | null | undefined) {
     for (const [s, data] of Object.entries(rep.media as Record<string, any>)) {
       const item = classifyMediaUnlock(data);
       const sLower = s.toLowerCase();
-      if (sLower.includes('chatgpt') || sLower.includes('claude') || sLower.includes('openai')) {
+      if (/chatgpt|claude|openai|gemini|bard|copilot/i.test(s)) {
         ai[s] = item;
       } else {
         media[s] = item;

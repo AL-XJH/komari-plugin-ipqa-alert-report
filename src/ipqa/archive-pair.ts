@@ -37,7 +37,7 @@ function extractMediaAndAiSummary(
     const rank = { unlocked: 4, dns: 3, limited: 2, blocked: 1, unknown: 0 };
     const item = candidates.sort((a, b) => rank[b.state] - rank[a.state])[0]!;
 
-    if (svc.toLowerCase().includes('chatgpt') || svc.toLowerCase().includes('claude') || svc.toLowerCase().includes('openai')) {
+    if (/chatgpt|claude|openai|gemini|bard|copilot/i.test(svc)) {
       aiSummary[svc] = item;
     } else {
       mediaSummary[svc] = item;
