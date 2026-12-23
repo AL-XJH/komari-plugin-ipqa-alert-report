@@ -332,7 +332,7 @@ export async function schedulerTick(server: ServerContext, now = new Date()): Pr
   if (isInDailySyncWindow && bj.minute % 5 === 0) {
     try {
       const config = await loadConfig(server);
-      if (config.enabled && config.sync_archives) {
+      if (config.sync_archives !== false) {
         const { syncIpqaArchives } = await import('./ipqa/archive-sync.ts');
         await syncIpqaArchives(server, { reason: 'daily', now });
       }

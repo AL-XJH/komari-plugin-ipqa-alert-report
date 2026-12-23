@@ -166,7 +166,7 @@ export async function load(): Promise<void> {
   setTimeout(async () => {
     try {
       const config = await loadConfig(serverInstance);
-      if (config.enabled && config.sync_archives) {
+      if (config.sync_archives !== false) {
         console.log('[IPQA] Triggering initial background archive backfill...');
         const { syncIpqaArchives } = await import('./ipqa/archive-sync.ts');
         await syncIpqaArchives(serverInstance, { reason: 'startup' });
