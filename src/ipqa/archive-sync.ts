@@ -11,7 +11,7 @@ import { getReportRiskCategory, normalizeRawIpqa } from './archive-normalize.ts'
 import { pairDailyReports } from './archive-pair.ts';
 import { compareDailyReports } from './archive-diff.ts';
 import { calculateFreshness } from './freshness.ts';
-import { classifyMediaUnlock } from './media-status.ts';
+import { classifyMediaUnlock, isAiServiceName } from './media-status.ts';
 import {
   getLatestDailyReport,
   hasRawArchive,
@@ -115,8 +115,7 @@ function buildProtocolSummary(rep: IpqaNormalizedReport | null | undefined) {
   if (rep.media) {
     for (const [s, data] of Object.entries(rep.media as Record<string, any>)) {
       const item = classifyMediaUnlock(data);
-      const sLower = s.toLowerCase();
-      if (sLower.includes('chatgpt') || sLower.includes('claude') || sLower.includes('openai')) {
+      if (isAiServiceName(s)) {
         ai[s] = item;
       } else {
         media[s] = item;

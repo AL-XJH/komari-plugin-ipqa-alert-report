@@ -226,6 +226,7 @@ function diffLeafFields(
 ): void {
   if (IGNORED_DIFF_PATH_REGEX.test(prefix)) return;
   if (a === b) return;
+  if (a === undefined || b === undefined) return;
   if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
     onDiff(prefix, a, b);
     return;

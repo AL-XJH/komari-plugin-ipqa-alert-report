@@ -5,7 +5,7 @@ import type {
   RiskCategory,
 } from './types.ts';
 import { getReportRiskCategory } from './archive-normalize.ts';
-import { classifyMediaUnlock } from './media-status.ts';
+import { classifyMediaUnlock, isAiServiceName } from './media-status.ts';
 
 const RISK_RANK: Record<RiskCategory, number> = {
   Critical: 4,
@@ -37,7 +37,7 @@ function extractMediaAndAiSummary(
     const rank = { unlocked: 4, dns: 3, limited: 2, blocked: 1, unknown: 0 };
     const item = candidates.sort((a, b) => rank[b.state] - rank[a.state])[0]!;
 
-    if (svc.toLowerCase().includes('chatgpt') || svc.toLowerCase().includes('claude') || svc.toLowerCase().includes('openai')) {
+    if (isAiServiceName(svc)) {
       aiSummary[svc] = item;
     } else {
       mediaSummary[svc] = item;

@@ -13,6 +13,13 @@ export type SeverityRuleKey =
   | 'sev_amazonpv'
   | 'sev_reddit'
   | 'sev_chatgpt'
+  | 'sev_hbomax'
+  | 'sev_iqiyi'
+  | 'sev_claude'
+  | 'sev_gemini'
+  | 'sev_metaai'
+  | 'sev_grok'
+  | 'sev_wikipedia'
   | 'sev_media_region'
   | 'sev_media_improved'
   | 'sev_identity_ip'
@@ -52,6 +59,13 @@ export const DEFAULT_SEVERITY_RULES: SeverityRulesConfig = {
   sev_amazonpv: 'CRITICAL',
   sev_reddit: 'CRITICAL',
   sev_chatgpt: 'CRITICAL',
+  sev_hbomax: 'CRITICAL',
+  sev_iqiyi: 'CRITICAL',
+  sev_claude: 'CRITICAL',
+  sev_gemini: 'CRITICAL',
+  sev_metaai: 'CRITICAL',
+  sev_grok: 'CRITICAL',
+  sev_wikipedia: 'CRITICAL',
   sev_media_region: 'WARNING',
   sev_media_improved: 'INFO',
   sev_identity_ip: 'CRITICAL',
@@ -156,6 +170,13 @@ export function normalizeServiceKey(raw: string): string {
     primevideo: 'amazonprimevideo',
     reddit: 'reddit',
     chatgpt: 'chatgpt',
+    hbomax: 'hbomax',
+    iqiyi: 'iqiyi',
+    claude: 'claude',
+    gemini: 'gemini',
+    metaai: 'metaai',
+    grok: 'grok',
+    wikipedia: 'wikipedia',
   };
   return ALIAS_MAP[trimmed] || ALIAS_MAP[normalized] || normalized;
 }
@@ -167,6 +188,13 @@ const SERVICE_DOWNGRADE_KEY_MAP: Record<string, SeverityRuleKey> = {
   amazonprimevideo: 'sev_amazonpv',
   reddit: 'sev_reddit',
   chatgpt: 'sev_chatgpt',
+  hbomax: 'sev_hbomax',
+  iqiyi: 'sev_iqiyi',
+  claude: 'sev_claude',
+  gemini: 'sev_gemini',
+  metaai: 'sev_metaai',
+  grok: 'sev_grok',
+  wikipedia: 'sev_wikipedia',
 };
 
 const MEDIA_STATE_RANKS: Record<string, number> = {
