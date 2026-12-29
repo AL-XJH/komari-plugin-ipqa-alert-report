@@ -1,5 +1,7 @@
 # Komari IPQA 质量集成与告警报告插件 (komari-plugin-ipqa-alert-report)
 
+AL-XJH 定制版的分支、发行版与安装说明见 [CUSTOM.md](CUSTOM.md)。
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Komari Version](https://img.shields.io/badge/Komari-%3E%3D1.4.3-blue)](https://github.com/komari-monitor)
 [![Compatible With](https://img.shields.io/badge/IPQA-IP--Quality--Archive-green)](https://github.com/Chen017/IP-Quality-Archive)
