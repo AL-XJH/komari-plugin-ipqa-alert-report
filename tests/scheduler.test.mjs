@@ -253,6 +253,21 @@ describe('scheduler.ts - Scheduler Due & Duplicate Prevention', () => {
     assert.equal(dailySyncTriggered, true, 'Daily archive sync must be triggered at 04:15 BJT by default');
   });
 
+  it('keeps daily archive sync independent of disabled notifications', async () => {
+    const calls = [];
+    const server = {
+      getConfig: () => ({ enabled: false, all_nodes: true, sync_archives: true }),
+      call: async method => {
+        calls.push(method);
+        return [];
+      },
+    };
+    await schedulerTick(server, new Date('2026-09-20T20:15:00.000Z'));
+    assert.ok(calls.includes('common:getNodes'));
+    await schedulerTick(server, new Date('2026-09-20T23:00:00.000Z'));
+    assert.ok(!calls.includes('admin:sendNotification'));
+  });
+
   // Section 8: Explicit disable allows disabling archive sync while keeping alerts report working
   it('Section 8: explicit disable allows disabling archive sync while keeping alerts report working', async () => {
     const executedActions = [];

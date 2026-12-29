@@ -17,6 +17,7 @@ import {
 } from '../src/ipqa/archive-normalize.ts';
 import { pairDailyReports } from '../src/ipqa/archive-pair.ts';
 import { compareDailyReports } from '../src/ipqa/archive-diff.ts';
+import { classifyMediaUnlock, isAiServiceName } from '../src/ipqa/media-status.ts';
 import { rebuildNodeDailyReports } from '../src/ipqa/archive-sync.ts';
 import {
   saveRawArchive,
@@ -388,6 +389,65 @@ test('archive-diff: DNS blacklist changes are semantic alerts', () => {
   assert.ok(dnsbl);
   assert.strictEqual(dnsbl.category, 'dnsbl');
   assert.strictEqual(dnsbl.severity, 'WARNING');
+});
+
+test('media-status: classifies CAPTCHA/RdOnly as limited, No IPv6 as unknown, and AI keywords uniformly', () => {
+  for (const status of ['CAPTCHA', '需验证', 'RdOnly', '只读']) {
+    const res = classifyMediaUnlock({ status });
+    assert.strictEqual(res.state, 'limited', `Expected ${status} to be limited`);
+    assert.strictEqual(res.unlocked, true);
+  }
+  for (const status of ['No IPv6', '无IPv6', '无 IPv6']) {
+    const res = classifyMediaUnlock({ status });
+    assert.strictEqual(res.state, 'unknown', `Expected ${status} to be unknown`);
+    assert.strictEqual(res.unlocked, false);
+  }
+  assert.strictEqual(classifyMediaUnlock({ status: 'No' }).state, 'blocked');
+  for (const svc of ['ChatGPT', 'OpenAI', 'Claude', 'Gemini', 'MetaAI', 'Meta AI', 'Grok', 'Bard', 'Copilot', 'Anthropic', 'xAI']) {
+    assert.strictEqual(isAiServiceName(svc), true, `Expected ${svc} to be classified as AI`);
+  }
+  assert.strictEqual(isAiServiceName('HBOMax'), false);
+  assert.strictEqual(isAiServiceName('Wikipedia'), false);
+});
+
+test('archive-diff: No IPv6 is not CRITICAL and undefined extra transitions are ignored', () => {
+  const prev = {
+    schemaVersion: 1,
+    nodeUuid: 'ipq-v2',
+    date: '2026-12-24',
+    updatedAt: '',
+    v4: normalizeRawIpqa(
+      {
+        Media: { Netflix: { Status: 'Yes' } },
+        extra: { existing: 'a', removed: 'old' },
+      },
+      'v4',
+      '2026-12-24_040000.json'
+    ),
+    v6: null,
+    summary: { hasV4: true, hasV6: false, highestRiskCategory: 'Unknown', highestRiskSource: 'None', mediaSummary: {}, aiSummary: {} },
+  };
+  const curr = {
+    ...prev,
+    date: '2026-12-25',
+    v4: normalizeRawIpqa(
+      {
+        Media: { Netflix: { Status: 'No IPv6' } },
+        extra: { existing: 'b', added: 'new' },
+      },
+      'v4',
+      '2026-12-25_040000.json'
+    ),
+  };
+
+  const changes = compareDailyReports(prev, curr);
+  const nfChange = changes.find(c => c.field === 'media.Netflix.status');
+  assert.ok(nfChange);
+  assert.strictEqual(nfChange.severity, 'INFO');
+
+  assert.ok(changes.find(c => c.field === 'extra.existing'));
+  assert.strictEqual(changes.find(c => c.field === 'extra.added'), undefined);
+  assert.strictEqual(changes.find(c => c.field === 'extra.removed'), undefined);
 });
 
 

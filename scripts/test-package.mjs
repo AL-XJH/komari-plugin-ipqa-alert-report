@@ -16,9 +16,10 @@ const windows = process.platform === 'win32';
 try {
   const files = execFileSync(windows ? 'tar' : 'unzip', windows ? ['-tf', zip] : ['-Z', '-1', zip],
     { encoding: 'utf8' }).trim().split(/\r?\n/).sort();
-  assert.deepEqual(files, ['assets/icon.svg', 'komari-plugin.json', 'script.js']);
+  assert.deepEqual(files, ['LICENSE', 'assets/icon.svg', 'komari-plugin.json', 'script.js']);
   execFileSync(windows ? 'tar' : 'unzip', windows ? ['-xf', zip, '-C', scratch] : ['-q', zip, '-d', scratch]);
 
+  assert.deepEqual(readFileSync(join(scratch, 'LICENSE')), readFileSync(join(root, 'LICENSE')));
   const source = JSON.parse(readFileSync(join(root, 'komari-plugin.json'), 'utf8'));
   const packaged = JSON.parse(readFileSync(join(scratch, 'komari-plugin.json'), 'utf8'));
   const beta = /^ipqa-alert-report-beta-([\da-f]+)\.zip$/.exec(basename(zip));
@@ -29,8 +30,15 @@ try {
   const routes = new Map();
   const cron = [];
   const rpc = new Map();
+  const calls = [];
+  let startup;
+  let sync = true;
   const server = {
-    getConfig: () => ({ enabled: false, sync_archives: false }),
+    getConfig: () => ({ enabled: false, all_nodes: true, sync_archives: sync }),
+    call: async (method) => {
+      calls.push(method);
+      return [];
+    },
     route: (method, path, handler) => routes.set(`${method} ${path}`, handler),
     registerRPC: (name, handler) => rpc.set(name, handler),
     cron: (schedule) => cron.push(schedule),
@@ -39,8 +47,10 @@ try {
     __storageDir__: join(scratch, 'storage'),
     require: (id) => id === 'server' ? server : require(id),
     console,
-    // Leave the delayed backfill unexecuted in this offline smoke test.
-    setTimeout: () => 0,
+    setTimeout: (callback, ms) => {
+      if (ms === 30_000) startup = callback;
+      return 0;
+    },
   };
   runInNewContext(readFileSync(join(scratch, 'script.js'), 'utf8'), runtime, { filename: 'script.js' });
   assert.equal(typeof runtime.load, 'function');
@@ -48,6 +58,15 @@ try {
   try {
     await runtime.load();
     assert.deepEqual(cron, ['* * * * *']);
+    assert.equal(typeof startup, 'function');
+    calls.length = 0;
+    await startup();
+    assert.ok(calls.includes('common:getNodes'), 'startup should sync even when notifications are off');
+    assert.ok(!calls.includes('admin:sendNotification'));
+    sync = false;
+    calls.length = 0;
+    await startup();
+    assert.ok(!calls.includes('common:getNodes'), 'disabled sync must skip startup backfill');
     assert.ok(routes.has('POST /api/plugin/ipqa-alert-report/test'));
     assert.ok(rpc.has('plugin:ipqaGetJob'));
     assert.ok(rpc.has('plugin:ipqaGetNodeArchive'));

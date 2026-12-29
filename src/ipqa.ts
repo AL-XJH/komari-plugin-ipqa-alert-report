@@ -81,6 +81,13 @@ export function canonicalEntityKey(raw: string): string {
     disneyplus: 'disneyplus',
     youtube: 'youtube',
     ip2location: 'ip2location',
+    hbomax: 'hbomax',
+    iqiyi: 'iqiyi',
+    claude: 'claude',
+    gemini: 'gemini',
+    metaai: 'metaai',
+    grok: 'grok',
+    wikipedia: 'wikipedia',
   };
   return ALIAS_MAP[trimmed] || ALIAS_MAP[normalized] || normalized;
 }

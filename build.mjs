@@ -166,6 +166,7 @@ function writeZip(files, outPath) {
 console.log(`[BUILD] Packaging into ${zipName}...`);
 
 const filesToZip = [
+  { name: 'LICENSE', data: fs.readFileSync(path.join(ROOT_DIR, 'LICENSE')) },
   {
     name: 'komari-plugin.json',
     data: beta ? Buffer.from(JSON.stringify({ ...manifest, version: packagedVersion }, null, 2)) : manifestData,
